@@ -1,13 +1,6 @@
 # Stock Data Pipeline
 
-A production-ready ETL (Extract, Transform, Load) pipeline for collecting, cleaning, and storing historical stock market data. Built with Python, PostgreSQL, and Docker for fintech portfolio projects.
-
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
-![Docker](https://img.shields.io/badge/Docker-Ready-green)
-![License](https://img.shields.io/badge/License-MIT-yellow)
-
-> **Note**: This pipeline currently focuses on equity/stock market data. Future versions may expand to include other financial instruments (bonds, commodities, forex, cryptocurrencies).
+A production-ready ETL (Extract, Transform, Load) pipeline for collecting, cleaning, and storing historical stock market data. Built with Python, PostgreSQL, and Docker.
 
 ## Features
 
@@ -43,10 +36,8 @@ stock-data-pipeline/
 │   └── run_pipeline.sh           # Pipeline runner script
 ├── notebooks/
 │   └── analysis.ipynb            # Example analysis notebook
-├── tests/
-│   └── ...                       # Unit tests
 ├── docs/
-│   └── ...                       # Additional documentation
+│   └── ARCHITECTURE.md           # Architecture documentation
 ├── Dockerfile                    # Docker image definition
 ├── docker-compose.yml            # Docker services configuration
 ├── requirements.txt              # Python dependencies
@@ -305,32 +296,6 @@ pip install -r requirements.txt
 docker-compose up -d
 ```
 
-### Running Tests
-
-```bash
-# Run all tests
-docker-compose exec app pytest
-
-# Run with coverage
-docker-compose exec app pytest --cov=src --cov-report=html
-
-# Run specific test file
-docker-compose exec app pytest tests/test_data_fetcher.py
-```
-
-### Code Quality
-
-```bash
-# Format code with black
-docker-compose exec app black src/
-
-# Lint code with flake8
-docker-compose exec app flake8 src/
-
-# Type checking with mypy
-docker-compose exec app mypy src/
-```
-
 ## Troubleshooting
 
 ### Database Connection Issues
@@ -372,13 +337,10 @@ If Polygon.io fails to fetch data:
 - Polygon.io free tier has rate limits (5 calls/min) - the pipeline automatically handles this
 - Historical data access may be limited on free tier (2+ years ago requires paid plan)
 
-## Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
 ## Future Enhancements
 
 - [ ] Add optional support for additional data sources
+- [ ] Add unit and integration tests with pytest
 - [ ] Implement scheduled updates with Apache Airflow
 - [ ] Add REST API for data access
 - [ ] Create data quality dashboard
