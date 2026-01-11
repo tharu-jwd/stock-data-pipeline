@@ -1,0 +1,82 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: stock-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fintech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintech123}
+      POSTGRES_DB: ${POSTGRES_DB:-stock_data}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fintech}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stock-network
+
+  # Python Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock-pipeline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-fintech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintech123}
+      POSTGRES_DB: ${POSTGRES_DB:-stock_data}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POLYGON_API_KEY: ${POLYGON_API_KEY}
+    volumes:
+      - ./src:/app/src
+      - ./scripts:/app/scripts
+      - ./notebooks:/app/notebooks
+      - ./logs:/app/logs
+    networks:
+      - stock-network
+    stdin_open: true
+    tty: true
+    command: tail -f /dev/null  # Keep container running for development
+
+  # Jupyter Notebook (Optional - for data analysis)
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock-jupyter
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-fintech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintech123}
+      POSTGRES_DB: ${POSTGRES_DB:-stock_data}
+      POLYGON_API_KEY: ${POLYGON_API_KEY}
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
+      - ./logs:/app/logs
+    networks:
+      - stock-network
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''
+
+networks:
+  stock-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

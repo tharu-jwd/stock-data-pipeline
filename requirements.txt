@@ -1,0 +1,35 @@
+# Data fetching
+requests==2.31.0
+
+# Database
+psycopg2-binary==2.9.9
+SQLAlchemy==2.0.25
+
+# Data manipulation
+pandas==2.2.0
+numpy==1.26.3
+pyarrow==15.0.0
+
+# Configuration
+python-dotenv==1.0.1
+
+# Jupyter for analysis
+jupyter==1.0.0
+notebook==7.0.7
+ipykernel==6.29.0
+
+# Data visualization (for notebooks)
+matplotlib==3.8.2
+seaborn==0.13.1
+
+# Testing
+pytest==7.4.4
+pytest-cov==4.1.0
+
+# Code quality
+black==24.1.1
+flake8==7.0.0
+mypy==1.8.0
+
+# Logging
+colorlog==6.8.0
